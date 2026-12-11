@@ -9,22 +9,15 @@
 <title>Bathroom Tracker</title>
 <meta name="claude:search" content="A phone-friendly calendar for marking bathroom visits. Tap a day to log Navi and add a note. Shows monthly totals, light and dark themes, and a copy and paste backup. Similar to a habit tracker or symptom diary calendar.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#f9b99a">
+<meta name="theme-color" content="#dd7a5f">
 <style>
 /* Layout: one narrow column, month calendar on top, totals and tools below, day sheet slides up from the bottom. */
+/* Monkeytype "peaches": bg #e0d7c1, main #dd7a5f, sub #e7b28e, sub-alt #e2caaf, text #5f4c41. One fixed look in light and dark. */
 :root{
-  --bg:#fff1e7;--card:#fffaf6;--ink:#3d2418;--mute:#8a6656;--accent:#f9b99a;--on-accent:#4a2514;--ring:#d9784a;
-  --p1:#2563eb;--p2:#f9a8d4;--p3:#f59e0b;--p4:#16a34a;--p5:#ef4444;
-  --line:#f1d8c7;--soft:#ffe3d1;--scrim:rgba(61,36,24,.4);
+  --bg:#e0d7c1;--card:#e2caaf;--ink:#5f4c41;--mute:#8a6f5e;--accent:#dd7a5f;--on-accent:#3b2a22;--ring:#c9684a;
+  --p1:#3b78d8;--p2:#ec86b4;--p3:#d99a1e;--p4:#3f9a56;--p5:#d63a3a;
+  --line:#d2b99c;--soft:#e7b28e;--scrim:rgba(95,76,65,.45);color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#1f1512;--card:#2a1d18;--ink:#fbeee6;--mute:#c4a493;--accent:#f9b99a;--on-accent:#3a1c0e;--ring:#f9b99a;
-  --p1:#60a5fa;--p2:#fbb6d9;--p3:#fbbf24;--p4:#4ade80;--p5:#f87171;
-  --line:#432f26;--soft:#3a2a22;--scrim:rgba(0,0,0,.6);color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#1f1512;--card:#2a1d18;--ink:#fbeee6;--mute:#c4a493;--accent:#f9b99a;--on-accent:#3a1c0e;--ring:#f9b99a;
-  --p1:#60a5fa;--p2:#fbb6d9;--p3:#fbbf24;--p4:#4ade80;--p5:#f87171;
-  --line:#432f26;--soft:#3a2a22;--scrim:rgba(0,0,0,.6);color-scheme:dark}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -196,7 +189,7 @@ $('load').onclick=()=>{
 function fit(){
   const z=Math.min(2.2,Math.max(1,window.innerWidth/430));
   document.querySelectorAll('.wrap,.sheet').forEach(e=>{e.style.zoom=z});
-  const v=document.getElementById('ver');if(v)v.textContent='v8 · width '+window.innerWidth+' · scale '+z.toFixed(2);
+  const v=document.getElementById('ver');if(v)v.textContent='v9 · width '+window.innerWidth+' · scale '+z.toFixed(2);
 }
 fit();window.addEventListener('resize',fit);
 render();
