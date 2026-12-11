@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bathroom Tracker</title>
+<meta name="claude:search" content="A phone-friendly calendar for marking bathroom visits. Tap a day to log Navi and add a note. Shows monthly totals, light and dark themes, and a copy and paste backup. Similar to a habit tracker or symptom diary calendar.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0f766e">
+<style>
+/* Layout: one narrow column, month calendar on top, totals and tools below, day sheet slides up from the bottom. */
+:root{
+  --bg:#f4f7f6;--card:#ffffff;--ink:#12302d;--mute:#5f7a77;--accent:#0f766e;--on-accent:#ffffff;
+  --p1:#2563eb;--p2:#f9a8d4;--line:#dfe9e7;--soft:#e8f3f1;--scrim:rgba(0,0,0,.4);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1716;--card:#16231f;--ink:#e6f2f0;--mute:#93aeaa;--accent:#2dd4bf;--on-accent:#042f2a;
+  --p1:#60a5fa;--p2:#fbb6d9;--line:#233632;--soft:#1b302b;--scrim:rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1716;--card:#16231f;--ink:#e6f2f0;--mute:#93aeaa;--accent:#2dd4bf;--on-accent:#042f2a;
+  --p1:#60a5fa;--p2:#fbb6d9;--line:#233632;--soft:#1b302b;--scrim:rgba(0,0,0,.6);color-scheme:dark}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+button,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header{display:flex;align-items:center;gap:10px}
+.nav{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;line-height:1}
+.month{flex:1;text-align:center;font-weight:650;font-size:18px;text-wrap:balance}
+
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
+.day{aspect-ratio:1;max-width:100%;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;font-variant-numeric:tabular-nums}
+.day.has{background:var(--soft)}
+.day.today{outline:2px solid var(--accent);outline-offset:-2px}
+.day.empty{pointer-events:none}
+.dots{display:flex;gap:3px;min-height:7px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%}
+.d1{background:var(--p1)}.d2{background:var(--p2)}
+
+.legend{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute)}
+.tools{display:flex;gap:8px}
+.tools button{flex:1;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+
+.sheet-bg{position:fixed;inset:0;background:var(--scrim);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:480px;max-height:100%;overflow-y:auto;border-radius:22px 22px 0 0;
+  padding:20px max(20px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 12px;font-size:18px;text-wrap:balance}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lbl{font-size:17px;display:flex;align-items:center;gap:8px}
+.ctr{display:flex;align-items:center;gap:14px}
+.ctr button{width:44px;height:44px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:22px}
+.ctr span{min-width:24px;text-align:center;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+textarea{width:100%;margin-top:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px;resize:none}
+.hint{margin:0;color:var(--mute);font-size:14px;line-height:1.4}
+.primary{width:100%;min-height:48px;margin-top:14px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:650}
+.secondary{width:100%;min-height:44px;margin-top:8px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.msg{min-height:1.2em;margin:8px 0 0;font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="nav" id="prev" aria-label="Previous month">‹</button>
+    <div class="month" id="month"></div>
+    <button class="nav" id="next" aria-label="Next month">›</button>
+  </header>
+  <div class="cal"><div class="grid" id="grid"></div></div>
+  <div class="legend"><span><i class="dot d2"></i>Navi</span></div>
+  <div class="stats">
+    <div class="stat"><b id="sDays">0</b><small>days logged</small></div>
+    <div class="stat"><b id="s2">0</b><small>Navi this month</small></div>
+  </div>
+  <div class="tools">
+    <button id="today">Today</button>
+    <button id="backup">Backup / restore</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="bg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <h2 id="sTitle"></h2>
+    <div class="row"><div class="lbl"><i class="dot d2"></i>Navi</div><div class="ctr"><button data-k="p2" data-d="-1" aria-label="Fewer Navi">−</button><span id="v2">0</span><button data-k="p2" data-d="1" aria-label="More Navi">+</button></div></div>
+    <textarea id="note" rows="2" placeholder="Note (optional)"></textarea>
+    <button class="primary" id="done">Done</button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="bbg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bTitle">
+    <h2 id="bTitle">Backup and restore</h2>
+    <p class="hint">Copy your data and keep it somewhere safe, for example in a note to yourself. To restore, paste it into the box and tap Load.</p>
+    <textarea id="blob" rows="6" aria-label="Backup data"></textarea>
+    <button class="secondary" id="copy">Copy backup</button>
+    <button class="secondary" id="load">Load pasted backup</button>
+    <p class="msg" id="msg" role="status"></p>
+    <button class="primary" id="bclose">Close</button>
+  </div>
+</div>
+
+<script>
+const KEY='bathroomTracker.v1';
+let data={};
+try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){data={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+let view=new Date();view.setDate(1);
+let cur=null;
+
+function render(){
+  const y=view.getFullYear(),m=view.getMonth();
+  $('month').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const g=$('grid');g.innerHTML='';
+  ['S','M','T','W','T','F','S'].forEach(d=>{const e=document.createElement('div');e.className='dow';e.textContent=d;g.appendChild(e)});
+  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  for(let i=0;i<first;i++){const e=document.createElement('div');e.className='day empty';g.appendChild(e)}
+  const now=new Date();let days=0,t2=0;
+  for(let d=1;d<=n;d++){
+    const k=keyOf(y,m,d),r=data[k]||{p2:0};
+    const has=r.p2>0||r.note;
+    if(has){days++;t2+=r.p2||0}
+    const b=document.createElement('button');
+    b.className='day'+(has?' has':'')+(now.getFullYear()===y&&now.getMonth()===m&&now.getDate()===d?' today':'');
+    b.setAttribute('aria-label',new Date(y,m,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}));
+    b.innerHTML=`<span>${d}</span><span class="dots">${r.p2>0?'<i class="dot d2"></i>':''}</span>`;
+    b.onclick=()=>openDay(k,y,m,d);
+    g.appendChild(b);
+  }
+  $('sDays').textContent=days;$('s2').textContent=t2;
+}
+function openDay(k,y,m,d){
+  cur=k;data[k]=data[k]||{p2:0,note:''};
+  $('sTitle').textContent=new Date(y,m,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  fill();$('note').value=data[k].note||'';$('bg').classList.add('open');
+}
+function fill(){$('v2').textContent=data[cur].p2||0}
+function closeDay(){
+  if(cur){data[cur].note=$('note').value.trim();const r=data[cur];if(!r.p2&&!r.note)delete data[cur];save()}
+  cur=null;$('bg').classList.remove('open');render();
+}
+document.querySelectorAll('.ctr button').forEach(b=>b.onclick=()=>{
+  const r=data[cur];r[b.dataset.k]=Math.max(0,(r[b.dataset.k]||0)+Number(b.dataset.d));save();fill();
+});
+$('done').onclick=closeDay;
+$('bg').onclick=e=>{if(e.target===$('bg'))closeDay()};
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$('today').onclick=()=>{view=new Date();view.setDate(1);render()};
+
+$('backup').onclick=()=>{$('blob').value=JSON.stringify(data);$('msg').textContent='';$('bbg').classList.add('open')};
+$('bclose').onclick=()=>$('bbg').classList.remove('open');
+$('bbg').onclick=e=>{if(e.target===$('bbg'))$('bbg').classList.remove('open')};
+$('copy').onclick=()=>{
+  const t=$('blob');t.value=JSON.stringify(data);
+  const fallback=()=>{t.focus();t.select();$('msg').textContent='Select and copy the text above.'};
+  try{navigator.clipboard.writeText(t.value).then(()=>{$('msg').textContent='Copied.'},fallback)}catch(e){fallback()}
+};
+$('load').onclick=()=>{
+  try{
+    const o=JSON.parse($('blob').value);
+    if(!o||typeof o!=='object'||Array.isArray(o))throw 0;
+    data=o;save();render();$('msg').textContent='Backup loaded.';
+  }catch(e){$('msg').textContent='That text is not a valid backup.'}
+};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+
+</body>
+</html>
