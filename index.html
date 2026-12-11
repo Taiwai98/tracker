@@ -9,19 +9,22 @@
 <title>Bathroom Tracker</title>
 <meta name="claude:search" content="A phone-friendly calendar for marking bathroom visits. Tap a day to log Navi and add a note. Shows monthly totals, light and dark themes, and a copy and paste backup. Similar to a habit tracker or symptom diary calendar.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#f9b99a">
 <style>
 /* Layout: one narrow column, month calendar on top, totals and tools below, day sheet slides up from the bottom. */
 :root{
-  --bg:#f4f7f6;--card:#ffffff;--ink:#12302d;--mute:#5f7a77;--accent:#0f766e;--on-accent:#ffffff;
-  --p1:#2563eb;--p2:#f9a8d4;--line:#dfe9e7;--soft:#e8f3f1;--scrim:rgba(0,0,0,.4);
+  --bg:#fff1e7;--card:#fffaf6;--ink:#3d2418;--mute:#8a6656;--accent:#f9b99a;--on-accent:#4a2514;--ring:#d9784a;
+  --p1:#2563eb;--p2:#f9a8d4;--p3:#f59e0b;--p4:#16a34a;--p5:#ef4444;
+  --line:#f1d8c7;--soft:#ffe3d1;--scrim:rgba(61,36,24,.4);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0e1716;--card:#16231f;--ink:#e6f2f0;--mute:#93aeaa;--accent:#2dd4bf;--on-accent:#042f2a;
-  --p1:#60a5fa;--p2:#fbb6d9;--line:#233632;--soft:#1b302b;--scrim:rgba(0,0,0,.6);color-scheme:dark}}
+  --bg:#1f1512;--card:#2a1d18;--ink:#fbeee6;--mute:#c4a493;--accent:#f9b99a;--on-accent:#3a1c0e;--ring:#f9b99a;
+  --p1:#60a5fa;--p2:#fbb6d9;--p3:#fbbf24;--p4:#4ade80;--p5:#f87171;
+  --line:#432f26;--soft:#3a2a22;--scrim:rgba(0,0,0,.6);color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0e1716;--card:#16231f;--ink:#e6f2f0;--mute:#93aeaa;--accent:#2dd4bf;--on-accent:#042f2a;
-  --p1:#60a5fa;--p2:#fbb6d9;--line:#233632;--soft:#1b302b;--scrim:rgba(0,0,0,.6);color-scheme:dark}
+  --bg:#1f1512;--card:#2a1d18;--ink:#fbeee6;--mute:#c4a493;--accent:#f9b99a;--on-accent:#3a1c0e;--ring:#f9b99a;
+  --p1:#60a5fa;--p2:#fbb6d9;--p3:#fbbf24;--p4:#4ade80;--p5:#f87171;
+  --line:#432f26;--soft:#3a2a22;--scrim:rgba(0,0,0,.6);color-scheme:dark}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -29,7 +32,7 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 .wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 button,textarea{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
-button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 
 header{display:flex;align-items:center;gap:10px}
 .nav{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;line-height:1}
@@ -40,18 +43,18 @@ header{display:flex;align-items:center;gap:10px}
 .dow{font-size:12px;color:var(--mute);text-align:center;padding:4px 0}
 .day{aspect-ratio:1;max-width:100%;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;font-variant-numeric:tabular-nums}
 .day.has{background:var(--soft)}
-.day.today{outline:2px solid var(--accent);outline-offset:-2px}
+.day.today{outline:2px solid var(--ring);outline-offset:-2px}
 .day.empty{pointer-events:none}
-.dots{display:flex;gap:3px;min-height:7px}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%}
-.d1{background:var(--p1)}.d2{background:var(--p2)}
+.dots{display:flex;gap:3px;min-height:7px;flex-wrap:wrap;justify-content:center}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.d1{background:var(--p1)}.d2{background:var(--p2)}.d3{background:var(--p3)}.d4{background:var(--p4)}.d5{background:var(--p5)}
 
-.legend{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:13px;color:var(--mute)}
 .legend span{display:flex;align-items:center;gap:6px}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
 .stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
-.stat small{color:var(--mute)}
+.stat small{color:var(--mute);display:flex;align-items:center;justify-content:center;gap:5px}
 .tools{display:flex;gap:8px}
 .tools button{flex:1;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
 
@@ -82,21 +85,19 @@ textarea{width:100%;margin-top:14px;border-radius:12px;border:1px solid var(--li
     <button class="nav" id="next" aria-label="Next month">›</button>
   </header>
   <div class="cal"><div class="grid" id="grid"></div></div>
-  <div class="legend"><span><i class="dot d2"></i>Navi</span></div>
-  <div class="stats">
-    <div class="stat"><b id="sDays">0</b><small>days logged</small></div>
-    <div class="stat"><b id="s2">0</b><small>Navi this month</small></div>
-  </div>
+  <div class="legend" id="legend"></div>
+  <div class="stats" id="stats"></div>
   <div class="tools">
     <button id="today">Today</button>
     <button id="backup">Backup / restore</button>
   </div>
+  <p class="hint" id="ver" style="text-align:center"></p>
 </div>
 
 <div class="sheet-bg" id="bg">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
     <h2 id="sTitle"></h2>
-    <div class="row"><div class="lbl"><i class="dot d2"></i>Navi</div><div class="ctr"><button data-k="p2" data-d="-1" aria-label="Fewer Navi">−</button><span id="v2">0</span><button data-k="p2" data-d="1" aria-label="More Navi">+</button></div></div>
+    <div id="rows"></div>
     <textarea id="note" rows="2" placeholder="Note (optional)"></textarea>
     <button class="primary" id="done">Done</button>
   </div>
@@ -124,6 +125,17 @@ const pad=n=>String(n).padStart(2,'0');
 const keyOf=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
 let view=new Date();view.setDate(1);
 let cur=null;
+// Items you can log. k = saved key (p2 keeps older Navi entries), c = colour class.
+const TYPES=[
+  {k:'p2',label:'Navi',c:'d2'},
+  {k:'hb',label:'HB',c:'d3'},
+  {k:'d',label:'D',c:'d1'},
+  {k:'ss',label:'SS',c:'d4'},
+  {k:'p',label:'P',c:'d5'}
+];
+$('legend').innerHTML=TYPES.map(t=>`<span><i class="dot ${t.c}"></i>${t.label}</span>`).join('');
+$('rows').innerHTML=TYPES.map(t=>`<div class="row"><div class="lbl"><i class="dot ${t.c}"></i>${t.label}</div><div class="ctr"><button data-k="${t.k}" data-d="-1" aria-label="Fewer ${t.label}">−</button><span id="v_${t.k}">0</span><button data-k="${t.k}" data-d="1" aria-label="More ${t.label}">+</button></div></div>`).join('');
+const anyCount=r=>TYPES.some(t=>(r[t.k]||0)>0);
 
 function render(){
   const y=view.getFullYear(),m=view.getMonth();
@@ -132,28 +144,29 @@ function render(){
   ['S','M','T','W','T','F','S'].forEach(d=>{const e=document.createElement('div');e.className='dow';e.textContent=d;g.appendChild(e)});
   const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
   for(let i=0;i<first;i++){const e=document.createElement('div');e.className='day empty';g.appendChild(e)}
-  const now=new Date();let days=0,t2=0;
+  const now=new Date();let days=0;const tot={};TYPES.forEach(t=>tot[t.k]=0);
   for(let d=1;d<=n;d++){
-    const k=keyOf(y,m,d),r=data[k]||{p2:0};
-    const has=r.p2>0||r.note;
-    if(has){days++;t2+=r.p2||0}
+    const k=keyOf(y,m,d),r=data[k]||{};
+    const has=anyCount(r)||r.note;
+    if(has){days++;TYPES.forEach(t=>tot[t.k]+=r[t.k]||0)}
     const b=document.createElement('button');
     b.className='day'+(has?' has':'')+(now.getFullYear()===y&&now.getMonth()===m&&now.getDate()===d?' today':'');
     b.setAttribute('aria-label',new Date(y,m,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}));
-    b.innerHTML=`<span>${d}</span><span class="dots">${r.p2>0?'<i class="dot d2"></i>':''}</span>`;
+    b.innerHTML=`<span>${d}</span><span class="dots">${TYPES.filter(t=>(r[t.k]||0)>0).map(t=>`<i class="dot ${t.c}"></i>`).join('')}</span>`;
     b.onclick=()=>openDay(k,y,m,d);
     g.appendChild(b);
   }
-  $('sDays').textContent=days;$('s2').textContent=t2;
+  $('stats').innerHTML=`<div class="stat"><b>${days}</b><small>days logged</small></div>`+
+    TYPES.map(t=>`<div class="stat"><b>${tot[t.k]}</b><small><i class="dot ${t.c}"></i>${t.label}</small></div>`).join('');
 }
 function openDay(k,y,m,d){
-  cur=k;data[k]=data[k]||{p2:0,note:''};
+  cur=k;data[k]=data[k]||{note:''};
   $('sTitle').textContent=new Date(y,m,d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   fill();$('note').value=data[k].note||'';$('bg').classList.add('open');
 }
-function fill(){$('v2').textContent=data[cur].p2||0}
+function fill(){TYPES.forEach(t=>{$('v_'+t.k).textContent=data[cur][t.k]||0})}
 function closeDay(){
-  if(cur){data[cur].note=$('note').value.trim();const r=data[cur];if(!r.p2&&!r.note)delete data[cur];save()}
+  if(cur){data[cur].note=$('note').value.trim();const r=data[cur];if(!anyCount(r)&&!r.note)delete data[cur];save()}
   cur=null;$('bg').classList.remove('open');render();
 }
 document.querySelectorAll('.ctr button').forEach(b=>b.onclick=()=>{
@@ -183,6 +196,7 @@ $('load').onclick=()=>{
 function fit(){
   const z=Math.min(2.2,Math.max(1,window.innerWidth/430));
   document.querySelectorAll('.wrap,.sheet').forEach(e=>{e.style.zoom=z});
+  const v=document.getElementById('ver');if(v)v.textContent='v8 · width '+window.innerWidth+' · scale '+z.toFixed(2);
 }
 fit();window.addEventListener('resize',fit);
 render();
